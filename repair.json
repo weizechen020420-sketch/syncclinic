@@ -1,0 +1,148 @@
+{
+  "before": {
+    "id": "cycle",
+    "title": "Cursor cycle",
+    "summary": "The second page points back to the first. Stop before saving a page that fails the pagination contract.",
+    "decision": "STOPPED",
+    "requests": 2,
+    "retries": 0,
+    "wait_ms": 0,
+    "restarts": 0,
+    "pages": 1,
+    "inserted": 3,
+    "updated": 0,
+    "ignored": 0,
+    "received": 3,
+    "stored": 3,
+    "expected": 9,
+    "verified": false,
+    "checkpoint": "p2",
+    "events": [
+      {
+        "step": 1,
+        "kind": "commit",
+        "cursor": "start",
+        "status": 200,
+        "wait_ms": 0,
+        "stored": 3,
+        "checkpoint": "p2",
+        "detail": "3 added, 0 updated, 0 duplicate or older."
+      },
+      {
+        "step": 2,
+        "kind": "stop",
+        "cursor": "p2",
+        "status": 200,
+        "wait_ms": 0,
+        "stored": 3,
+        "checkpoint": "p2",
+        "detail": "Cursor cycle detected. Rejected this page before writing."
+      }
+    ],
+    "records": [
+      {
+        "id": "T01",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T02",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T03",
+        "version": 1,
+        "state": "closed"
+      }
+    ]
+  },
+  "after": {
+    "id": "clean",
+    "title": "First import",
+    "summary": "Three pages deliver nine unique tickets.",
+    "decision": "COMPLETE",
+    "requests": 2,
+    "retries": 0,
+    "wait_ms": 0,
+    "restarts": 0,
+    "pages": 3,
+    "inserted": 9,
+    "updated": 0,
+    "ignored": 0,
+    "received": 9,
+    "stored": 9,
+    "expected": 9,
+    "verified": true,
+    "checkpoint": null,
+    "events": [
+      {
+        "step": 1,
+        "kind": "commit",
+        "cursor": "p2",
+        "status": 200,
+        "wait_ms": 0,
+        "stored": 6,
+        "checkpoint": "p3",
+        "detail": "3 added, 0 updated, 0 duplicate or older."
+      },
+      {
+        "step": 2,
+        "kind": "commit",
+        "cursor": "p3",
+        "status": 200,
+        "wait_ms": 0,
+        "stored": 9,
+        "checkpoint": null,
+        "detail": "3 added, 0 updated, 0 duplicate or older."
+      }
+    ],
+    "records": [
+      {
+        "id": "T01",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T02",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T03",
+        "version": 1,
+        "state": "closed"
+      },
+      {
+        "id": "T04",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T05",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T06",
+        "version": 1,
+        "state": "closed"
+      },
+      {
+        "id": "T07",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T08",
+        "version": 1,
+        "state": "open"
+      },
+      {
+        "id": "T09",
+        "version": 1,
+        "state": "closed"
+      }
+    ]
+  }
+}

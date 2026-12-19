@@ -1,0 +1,489 @@
+{
+  "cases": [
+    {
+      "id": "clean",
+      "title": "First import",
+      "summary": "Three pages deliver nine unique tickets.",
+      "decision": "COMPLETE",
+      "requests": 3,
+      "retries": 0,
+      "wait_ms": 0,
+      "restarts": 0,
+      "pages": 3,
+      "inserted": 9,
+      "updated": 0,
+      "ignored": 0,
+      "received": 9,
+      "stored": 9,
+      "expected": 9,
+      "verified": true,
+      "checkpoint": null,
+      "events": [
+        {
+          "step": 1,
+          "kind": "commit",
+          "cursor": "start",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 2,
+          "kind": "commit",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 6,
+          "checkpoint": "p3",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 3,
+          "kind": "commit",
+          "cursor": "p3",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 9,
+          "checkpoint": null,
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        }
+      ],
+      "records": [
+        {
+          "id": "T01",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T02",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T03",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T04",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T05",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T06",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T07",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T08",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T09",
+          "version": 1,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "id": "throttle",
+      "title": "Rate limit",
+      "summary": "Two HTTP 429 responses delay the second page. A server hint and exponential backoff set the retry schedule.",
+      "decision": "COMPLETE",
+      "requests": 5,
+      "retries": 2,
+      "wait_ms": 1500,
+      "restarts": 0,
+      "pages": 3,
+      "inserted": 9,
+      "updated": 0,
+      "ignored": 0,
+      "received": 9,
+      "stored": 9,
+      "expected": 9,
+      "verified": true,
+      "checkpoint": null,
+      "events": [
+        {
+          "step": 1,
+          "kind": "commit",
+          "cursor": "start",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 2,
+          "kind": "retry",
+          "cursor": "p2",
+          "status": 429,
+          "wait_ms": 1000,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Retry p2 in 1000 ms."
+        },
+        {
+          "step": 3,
+          "kind": "retry",
+          "cursor": "p2",
+          "status": 429,
+          "wait_ms": 500,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Retry p2 in 500 ms."
+        },
+        {
+          "step": 4,
+          "kind": "commit",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 6,
+          "checkpoint": "p3",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 5,
+          "kind": "commit",
+          "cursor": "p3",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 9,
+          "checkpoint": null,
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        }
+      ],
+      "records": [
+        {
+          "id": "T01",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T02",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T03",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T04",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T05",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T06",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T07",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T08",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T09",
+          "version": 1,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "title": "Interrupted write",
+      "summary": "After HTTP 503, a write fails before the checkpoint. A new connection resumes at the last durable position.",
+      "decision": "COMPLETE",
+      "requests": 5,
+      "retries": 1,
+      "wait_ms": 250,
+      "restarts": 1,
+      "pages": 3,
+      "inserted": 9,
+      "updated": 0,
+      "ignored": 0,
+      "received": 9,
+      "stored": 9,
+      "expected": 9,
+      "verified": true,
+      "checkpoint": null,
+      "events": [
+        {
+          "step": 1,
+          "kind": "commit",
+          "cursor": "start",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 2,
+          "kind": "retry",
+          "cursor": "p2",
+          "status": 503,
+          "wait_ms": 250,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Retry p2 in 250 ms."
+        },
+        {
+          "step": 3,
+          "kind": "rollback",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Interrupted before checkpoint. Rolled back all page writes."
+        },
+        {
+          "step": 4,
+          "kind": "resume",
+          "cursor": "p2",
+          "status": null,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Reopened SQLite at the saved cursor."
+        },
+        {
+          "step": 5,
+          "kind": "commit",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 6,
+          "checkpoint": "p3",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 6,
+          "kind": "commit",
+          "cursor": "p3",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 9,
+          "checkpoint": null,
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        }
+      ],
+      "records": [
+        {
+          "id": "T01",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T02",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T03",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T04",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T05",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T06",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T07",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T08",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T09",
+          "version": 1,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "id": "updates",
+      "title": "Changing tickets",
+      "summary": "A newer version closes T01. An old version arrives later, and a repeated copy of T02 should have no effect.",
+      "decision": "COMPLETE",
+      "requests": 3,
+      "retries": 0,
+      "wait_ms": 0,
+      "restarts": 0,
+      "pages": 3,
+      "inserted": 6,
+      "updated": 1,
+      "ignored": 2,
+      "received": 9,
+      "stored": 6,
+      "expected": 6,
+      "verified": true,
+      "checkpoint": null,
+      "events": [
+        {
+          "step": 1,
+          "kind": "commit",
+          "cursor": "start",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 2,
+          "kind": "commit",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 4,
+          "checkpoint": "p3",
+          "detail": "1 added, 1 updated, 1 duplicate or older."
+        },
+        {
+          "step": 3,
+          "kind": "commit",
+          "cursor": "p3",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 6,
+          "checkpoint": null,
+          "detail": "2 added, 0 updated, 1 duplicate or older."
+        }
+      ],
+      "records": [
+        {
+          "id": "T01",
+          "version": 2,
+          "state": "closed"
+        },
+        {
+          "id": "T02",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T03",
+          "version": 1,
+          "state": "closed"
+        },
+        {
+          "id": "T04",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T05",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T06",
+          "version": 1,
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "id": "cycle",
+      "title": "Cursor cycle",
+      "summary": "The second page points back to the first. Stop before saving a page that fails the pagination contract.",
+      "decision": "STOPPED",
+      "requests": 2,
+      "retries": 0,
+      "wait_ms": 0,
+      "restarts": 0,
+      "pages": 1,
+      "inserted": 3,
+      "updated": 0,
+      "ignored": 0,
+      "received": 3,
+      "stored": 3,
+      "expected": 9,
+      "verified": false,
+      "checkpoint": "p2",
+      "events": [
+        {
+          "step": 1,
+          "kind": "commit",
+          "cursor": "start",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "3 added, 0 updated, 0 duplicate or older."
+        },
+        {
+          "step": 2,
+          "kind": "stop",
+          "cursor": "p2",
+          "status": 200,
+          "wait_ms": 0,
+          "stored": 3,
+          "checkpoint": "p2",
+          "detail": "Cursor cycle detected. Rejected this page before writing."
+        }
+      ],
+      "records": [
+        {
+          "id": "T01",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T02",
+          "version": 1,
+          "state": "open"
+        },
+        {
+          "id": "T03",
+          "version": 1,
+          "state": "closed"
+        }
+      ]
+    }
+  ]
+}

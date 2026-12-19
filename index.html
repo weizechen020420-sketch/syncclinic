@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SyncClinic · Anatomy of an interrupted import</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#182532;font:16px/1.5 system-ui,sans-serif;--blue:#2044bb;--muted:#485c6c;--rule:#dbdfdf;--teal:#036d60}
+main{max-width:1170px;margin:auto;padding:0 30px 45px}nav,.row,.brand,.tablist,.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}nav{padding:23px 0;border-bottom:1px solid var(--rule)}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+nav a,button{font:600 14px/1.4 system-ui,sans-serif}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.6px;gap:9px}svg{display:block}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4.3vw,50px);line-height:1.08;letter-spacing:-.047em;margin:8px 0 12px;max-width:910px}
+h2{font-size:21px;letter-spacing:-.6px}h3{font-size:16px}header{margin:28px 0 20px}p,.muted{color:var(--muted)}small,.label{font:650 12px/1.45 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
+.label{color:var(--blue)}button{appearance:none;color:inherit;background:white;border:1px solid #cdd4da;border-radius:9px;padding:10px 14px;cursor:pointer}
+button:hover:not([disabled]){border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #6b92ec;outline-offset:3px}
+.tablist{gap:8px}button[aria-pressed=true],.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:18px;margin:18px 0}
+.card{border:1px solid var(--rule);border-radius:16px;background:#fff;padding:22px;min-width:0}
+.summary{font-size:14px;margin:6px 0 17px;min-height:42px}
+ul{margin:0;padding:0;list-style:none}li+li{margin-top:5px}li button{width:100%;text-align:left;display:grid;grid-template-columns:26px minmax(82px,1.35fr) minmax(45px,1fr) minmax(65px,1fr) 50px;align-items:center;gap:9px;border:1px solid transparent;padding:10px;background:#f7f8fa}
+li button[aria-pressed=true]{background:#e9eeff;color:#153ca5;border-color:#345dd6}
+code,.code{font:500 13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.rail{height:9px;border-radius:6px;background:#dbe2ea;display:block;overflow:hidden}.rail i{display:block;height:100%;background:var(--teal)}
+.warn{color:#96330e}.mark{font:600 12px/1.4 ui-monospace,monospace;text-align:right}
+.controls{margin-top:12px;gap:8px}.detail{background:#122c39;color:#f4fbfa;border:0;display:flex;flex-direction:column;gap:13px}
+.detail p,.detail small{color:#c2d7df}.detail h2{font-size:26px;color:#a3ead1}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:15px 0;border-block:1px solid #375361}
+.numbers span{display:block;font-size:12px;color:#c2d7df}.numbers strong{font-size:21px;font-variant-numeric:tabular-nums}
+.detail .hint{font-size:14px;border-left:3px solid #87d5c5;padding:0 0 0 13px}.detail code{background:#203e4c;display:block;padding:10px 12px;border-radius:8px;color:#e2eff3;margin-top:auto}
+#result{font-size:13px;font-weight:700;background:#e4f5ed;color:var(--teal);padding:5px 10px;border-radius:20px}#result.stop{color:#96330e;background:#ffeede}
+#tickets{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#tickets li{margin:0;background:#f3f5f8;padding:6px 9px;border-radius:6px}
+#totals{margin-top:6px;font-size:14px}.foot{margin-top:18px;font-size:13px;justify-content:space-between}
+details{margin:18px 0;font-size:14px;background:white;border:1px solid var(--rule);padding:13px 18px;border-radius:10px}summary{cursor:pointer;font-weight:650}details p{margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:810px){.layout{grid-template-columns:1fr;gap:12px}.card{padding:16px}.summary{min-height:0}.tablist button{flex:auto;padding:9px;font-size:13px}}
+@media(max-width:530px){main{padding-inline:13px}nav{gap:10px;padding:15px 0}.brand{font-size:18px}nav a{font-size:12px}.foot{gap:9px}.controls button{padding:9px}li button{grid-template-columns:19px 1fr 52px 50px;font-size:13px;gap:6px;padding:9px 7px}.rail{display:none}.code{font-size:12px}header{margin-top:20px}.numbers strong{font-size:19px}.row{gap:8px}}
+</style>
+<main>
+<nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#2044bb" rx="9"/><path d="M7 12H24l-5-5m6 13H8l5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>SyncClinic</div>
+<div class="row"><a href="#guide" id="zh" lang="zh-CN">中文导读</a><a href="https://github.com/weizechen020420-sketch/syncclinic/blob/main/INDEXING.md">SQL study</a><a href="https://github.com/weizechen020420-sketch/syncclinic">Source ↗</a></div></nav>
+<header><div class="label">Integration lab · HTTP / SQLite</div><h1>Can the import survive a failed write?</h1>
+<p>Follow a page from the API into durable storage. Select an event to see what the next worker can safely do.</p></header>
+<p id="loading" role="status">Loading recorded cases…</p>
+<div id="app" hidden>
+<div id="cases" role="group" aria-label="Choose a scenario" class="tablist"></div>
+<div class="layout">
+<section class="card"><div class="row"><h2 id="title"></h2><small class="muted" id="count"></small></div>
+<p class="summary" id="summary"></p>
+<ul id="events" aria-label="Request history"></ul>
+<div class="row controls"><button id="back">← Previous</button><button id="next">Next event →</button><button id="end">Last event</button><button class="primary" id="repair" hidden>Show recovery →</button></div>
+</section>
+<aside class="card detail" aria-live="polite" aria-atomic="true">
+<small id="step"></small><h2 id="what"></h2><p id="detail"></p>
+<div class="numbers"><div><span>Durable rows</span><strong id="rows"></strong></div><div><span>Next cursor</span><strong id="cursor"></strong></div><div><span>Retry delay</span><strong id="delay"></strong></div></div>
+<h3>Next action</h3><p id="action" class="hint"></p><code id="cmd"></code></aside>
+</div>
+<section class="card"><div class="row"><h2>End of run</h2><span id="result"></span><button class="primary" id="export">Export handoff ↓</button></div>
+<p id="totals"></p><ul id="tickets" class="code" aria-label="Final tickets"></ul></section>
+</div>
+<details id="guide" lang="zh-CN"><summary>中文导读 · 接口返回成功，为什么数据还会丢？</summary>
+<p>选择 Interrupted write，第三步里接口已经返回 200，但数据库写入被中断。程序把这一整页撤回，保留之前的 3 条和位置 p2。继续点 Next event，从第二页重来，最后拿到 9 条，既不漏也不重复。</p>
+<p>再选 Cursor cycle，第二页让程序返回第一页。继续循环会白白消耗资源，所以先停在 3 条。点 Show recovery，查看修复后如何从 p2 继续，只用两次请求就补齐剩余 6 条。上面深色卡展示所选步骤，下方始终展示本次运行结束时的记录。</p></details>
+<div class="foot"><p>Recorded Python runs · synthetic tickets · simulated waits · no external API</p><a href="cases.json">Inspect source data</a></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), set=(id,v)=>{$(id).textContent=v};
+const labels={commit:'Commit',retry:'Retry',rollback:'Roll back',resume:'Resume',stop:'Stop'};
+const help={commit:'Continue from the saved cursor. The ticket updates and the next page position committed together.',
+ retry:'Retry the same page after the delay. The durable row count and cursor must stay unchanged.',
+ rollback:'Reopen the database and request this page again. Moving the cursor now would skip the interrupted records.',
+ resume:'Read the saved cursor from SQLite. Start with this page, keeping the committed rows.',
+ stop:'Ask the API owner to fix the repeated cursor. Keep the last good checkpoint and resume only after checking the source.'};
+let catalog,current,idx;
+function label(e){return e.checkpoint===null&&e.kind==='commit'?'Check the final ticket versions against the reference. No pages remain.':help[e.kind]}
+function add(parent,tag,text,cls){
+ const child=document.createElement(tag);child.textContent=text;if(cls)child.className=cls;parent.append(child);return child;
+}
+function select(i){
+ if(!Number.isInteger(i)||i<0||i>=current.events.length)return;
+ idx=i;const c=current,e=c.events[i];
+ [...$('events').children].forEach((li,k)=>li.firstChild.setAttribute('aria-pressed',String(k===i)));
+ set('step','Event '+e.step+' / '+c.events.length+' · '+(e.status?'HTTP '+e.status:'SQLite'));
+ set('what',({retry:'Wait before retrying',rollback:'HTTP 200, write rolled back',commit:e.checkpoint?'Page committed':'Last page committed',stop:'Pagination loop detected',resume:'Resume from disk'})[e.kind]);
+ set('detail',e.detail);set('rows',e.stored+' / '+c.expected);set('cursor',e.checkpoint??'Done');set('delay',e.wait_ms+' ms');set('action',label(e));
+ set('cmd','python3 -B syncclinic.py --case '+(c.id==='repaired'?'cycle --repair':c.id));
+ $('back').disabled=i===0;$('next').disabled=$('end').disabled=i===c.events.length-1;
+ if(location.protocol!=='file:')history.replaceState(null,'','#'+c.id+'-'+e.step);
+}
+function show(c,step){
+ current=c;
+ $('repair').hidden=!['cycle','repaired'].includes(c.id);
+ set('repair',c.id==='cycle'?'Show recovery →':'← Before repair');
+ [...$('cases').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(catalog[j]===c||(c.id==='repaired'&&catalog[j].id==='cycle'))));
+ set('title',c.title);set('summary',c.summary);set('count',c.requests+(c.id==='repaired'?' requests after restart':' requests'));
+ $('events').replaceChildren();$('tickets').replaceChildren();
+ for(const [i,e] of c.events.entries()){
+  const b=add(add($('events'),'li',''),'button','');b.onclick=()=>select(i);
+  b.setAttribute('aria-label','Event '+e.step+' '+labels[e.kind]+', '+e.stored+' rows');
+  add(b,'span',String(e.step).padStart(2,'0'),'code');add(b,'span',labels[e.kind],['rollback','stop','retry'].includes(e.kind)?'warn':'');
+  add(b,'span',e.status?String(e.status):'local','code');const rail=add(b,'span','','rail');
+  add(rail,'i','').style.width=(100*e.stored/c.expected)+'%';add(b,'span',e.stored+'/'+c.expected,'mark');
+ }
+ for(const row of c.records)add($('tickets'),'li',row.id+' v'+row.version+' · '+row.state);
+ set('result',c.verified?'Verified · '+c.stored+' tickets':'Stopped · '+c.stored+' of '+c.expected);
+ $('result').className=c.verified?'':'stop';
+ set('totals',c.pages+' pages committed · '+c.inserted+' inserted · '+c.updated+' updated · '+c.ignored+' repeated or older · '+c.wait_ms+' ms simulated wait');
+ select(step>0&&step<=c.events.length?step-1:({restart:2,throttle:1,cycle:1}[c.id]??c.events.length-1));
+}
+$('back').onclick=()=>select(idx-1);$('next').onclick=()=>select(idx+1);$('end').onclick=()=>select(current.events.length-1);
+$('zh').onclick=e=>{e.preventDefault();$('guide').open=true;$('guide').scrollIntoView()};
+$('export').onclick=()=>{
+ const c=current,e=c.events[idx],lines=['# SyncClinic · '+c.title,'','Synthetic HTTP/SQLite exercise. Waits are simulated.','',c.summary,'',
+ '## Inspection point','', 'Event '+e.step+' · '+labels[e.kind]+' · '+(e.status?'HTTP '+e.status:'local'),e.detail,'',
+ 'Stored rows '+e.stored+' of '+c.expected+' · next cursor '+(e.checkpoint??'none'),'',label(e),'',
+ '## End of run','',c.decision+' · '+c.stored+' of '+c.expected+' stored · reference match '+c.verified,'',
+ '| Event | Action | HTTP | Stored | Next cursor |','| --- | --- | --- | --- | --- |',
+ ...c.events.map(r=>'| '+[r.step,labels[r.kind],r.status??'local',r.stored,r.checkpoint??'done'].join(' | ')+' |'),
+ '','## Reproduce','','    '+$('cmd').textContent,'','[Inspect this event]('+location.origin+location.pathname+location.hash+')',''];
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+ link.href=url;link.download='syncclinic-'+c.id+'-'+e.step+'.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+Promise.all(['cases.json','repair.json'].map(async file=>{
+ const r=await fetch('./'+file);if(!r.ok)throw Error();return r.json();
+})).then(([data,repair])=>{
+ catalog=data.cases;
+ for(const c of catalog)add($('cases'),'button',c.title).onclick=()=>show(c);
+ const recovered={...repair.after,id:'repaired',title:'Resumed after repair',
+ summary:'The API now returns a valid cursor. Reopening the same database keeps page one. Two requests recover the remaining six tickets.'};
+ $('repair').onclick=()=>show(current.id==='cycle'?recovered:catalog.find(c=>c.id==='cycle'));
+ const [choice,step]=location.hash.slice(1).split('-');
+ show(choice==='repaired'?recovered:(catalog.find(c=>c.id===choice)||catalog.find(c=>c.id==='restart')),Number(step));
+ $('app').hidden=false;$('loading').hidden=true;
+}).catch(()=>{set('loading','Cannot load cases.json or repair.json. Serve the project folder over HTTP or use the published demo.');});
+</script>
+</html>
