@@ -106,8 +106,8 @@ function show(c,step){
  for(const row of c.records)add($('tickets'),'li',row.id+' v'+row.version+' · '+row.state);
  set('result',c.verified?'Verified · '+c.stored+' tickets':'Stopped · '+c.stored+' of '+c.expected);
  $('result').className=c.verified?'':'stop';
- set('totals',c.pages+' pages committed · '+c.inserted+' inserted · '+c.updated+' updated · '+c.ignored+' repeated or older · '+c.wait_ms+' ms simulated wait');
- select(step>0&&step<=c.events.length?step-1:({restart:2,throttle:1,cycle:1}[c.id]??c.events.length-1));
+ set('totals',c.pages+(c.pages===1?' page committed · ':' pages committed · ')+c.inserted+' inserted · '+c.updated+' updated · '+c.ignored+' repeated or older · '+c.wait_ms+' ms simulated wait');
+ select(Number.isInteger(step)&&step>0&&step<=c.events.length?step-1:({restart:2,throttle:1,cycle:1}[c.id]??c.events.length-1));
 }
 $('back').onclick=()=>select(idx-1);$('next').onclick=()=>select(idx+1);$('end').onclick=()=>select(current.events.length-1);
 $('zh').onclick=e=>{e.preventDefault();$('guide').open=true;$('guide').scrollIntoView()};
@@ -118,7 +118,7 @@ $('export').onclick=()=>{
  '## End of run','',c.decision+' · '+c.stored+' of '+c.expected+' stored · reference match '+c.verified,'',
  '| Event | Action | HTTP | Stored | Next cursor |','| --- | --- | --- | --- | --- |',
  ...c.events.map(r=>'| '+[r.step,labels[r.kind],r.status??'local',r.stored,r.checkpoint??'done'].join(' | ')+' |'),
- '','## Reproduce','','    '+$('cmd').textContent,'','[Inspect this event]('+location.origin+location.pathname+location.hash+')',''];
+ '','## Reproduce','','    '+$('cmd').textContent,'','[Inspect this event]('+'https://weizechen020420-sketch.github.io/syncclinic/#'+c.id+'-'+e.step+')',''];
  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
  link.href=url;link.download='syncclinic-'+c.id+'-'+e.step+'.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
