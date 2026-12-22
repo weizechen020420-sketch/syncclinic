@@ -6,7 +6,7 @@
 
 Open **Interrupted write**. The client gets an HTTP 503, retries, then loses the transaction just before the checkpoint advances. The database still has three tickets. A new connection reads the saved cursor, requests page two again and finishes with all nine expected tickets. You can check every ticket ID, version and state.
 
-This AI-assisted personal project uses synthetic support tickets. Requests and responses use Python’s HTTP/1.1 client and server over a local socket pair. Everything runs offline without a listener, external service, credentials or third-party package.
+This personal project uses synthetic support tickets. Requests and responses use Python’s HTTP/1.1 client and server over a local socket pair. Everything runs offline without a listener, external service, credentials or third-party package.
 
 Try [Cursor cycle](https://weizechen020420-sketch.github.io/syncclinic/#cycle-2) and choose **Show recovery**. The second run reopens the same database and needs only two more requests. [Inspect both runs](repair.json).
 
