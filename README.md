@@ -2,13 +2,11 @@
 
 [**Explore five sync scenarios**](https://weizechen020420-sketch.github.io/syncclinic/) · [Request history](cases.json) · [SQLite audit](audit.sql) · [Index trade-offs](INDEXING.md) · [中文导读](#中文导读)
 
-**A helpdesk import dies halfway through page two. What should the next shift do?**
+SyncClinic stores a page of support tickets and the cursor for the next page in the same SQLite transaction. A crash rolls back both changes, so a restart can safely request the interrupted page again.
 
-Open **Interrupted write**. The client gets an HTTP 503, retries, then loses the transaction just before the checkpoint advances. The database still has three tickets. A new connection reads the saved cursor, requests page two again and finishes with all nine expected tickets. You can check every ticket ID, version and state.
+In **Interrupted write**, an HTTP 503 triggers a retry. A second failure interrupts page two just before the checkpoint advances. Three tickets survive. The next connection reads the saved cursor and finishes with all nine expected tickets.
 
-This personal project uses synthetic support tickets. Requests and responses use Python’s HTTP/1.1 client and server over a local socket pair. Everything runs offline without a listener, external service, credentials or third-party package.
-
-Try [Cursor cycle](https://weizechen020420-sketch.github.io/syncclinic/#cycle-2) and choose **Show recovery**. The second run reopens the same database and needs only two more requests. [Inspect both runs](repair.json).
+The offline fixture sends synthetic tickets through Python’s HTTP/1.1 client and server over a local socket pair. It needs no external service or third-party packages.
 
 ## Run the incident
 
